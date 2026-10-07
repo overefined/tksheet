@@ -60,6 +60,11 @@ class TextEditorTkText(tk.Text):
             state=state,
             selectbackground=select_bg,
             selectforeground=select_fg,
+            # Themes such as ttkbootstrap pad every tk.Text after it is
+            # created, which makes the editor taller than its cell and
+            # scrolls the text out of view
+            pady=0,
+            highlightthickness=0,
         )
         self.editor_del_key = sheet_ops.editor_del_key
         self.align = align
