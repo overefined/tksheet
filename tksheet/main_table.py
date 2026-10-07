@@ -7495,6 +7495,7 @@ class MainTable(tk.Canvas):
             self.text_editor.tktext.bind(b, self.text_editor_newline_binding)
         for b in text_editor_close_bindings:
             self.text_editor.tktext.bind(b, self.close_text_editor)
+        self.text_editor.tktext.bind("<<TextModified>>", self.text_editor_fit_width)
         if not dropdown:
             self.text_editor.tktext.focus_set()
             self.text_editor.window.scroll_to_bottom()
@@ -7502,6 +7503,24 @@ class MainTable(tk.Canvas):
         for key, func in self.text_editor_user_bound_keys.items():
             self.text_editor.tktext.bind(key, func)
         return True
+
+    def text_editor_fit_width(self, event: Any = None) -> None:
+        """Widen the column as the text being typed outgrows it."""
+        if not self.text_editor.open or self.dropdown.open or not self.PAR.ops.cell_auto_resize_enabled:
+            return
+        r, c = self.text_editor.coords
+        # + 7 as in get_cell_dimensions, so the column ends up as wide as a fit after the edit
+        w = max((self.get_txt_w(line) for line in self.text_editor.get().split("\n") if line), default=0) + 7
+        old_width = self.col_positions[c + 1] - self.col_positions[c]
+        if w <= old_width:
+            return
+        self.CH.set_col_width_run_binding(c, width=w)
+        new_width = self.col_positions[c + 1] - self.col_positions[c]
+        if new_width == old_width:
+            return
+        self.text_editor.window.config(width=new_width + 1)
+        if not self.see(r, c, keep_yscroll=True, bottom_right_corner=True):
+            self.main_table_redraw_grid_and_text(redraw_header=True, redraw_row_index=False)
 
     # displayed indexes
     def text_editor_newline_binding(
