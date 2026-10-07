@@ -1,3 +1,29 @@
+### Version 7.6.0
+#### Fixed:
+- `natural_sort_key` improperly treating some integers as dates, leading to incorrect sorting of numbers.
+
+#### Changed:
+- Copying cells to clipboard which are `None` now copies an empty string `""`, previously copied `"None"` to clipboard.
+- `natural_sort_key` no longer sorts strings that are integer style dates, e.g. `"20251030"` use `date_sort_key` for those.
+
+#### Added:
+- `date_sort_key` to emulate previous behavior of `natural_sort_key` where for strings, a date conversion is attempted before a float and integer style dates are handled. This may cause errors in some edge cases though [#316](https://github.com/ragardner/tksheet/issues/316).
+
+### Version 7.5.19
+#### Addressed:
+- Issue where non-hashable values are used with data formatting and `nullable=True`. [#314](https://github.com/ragardner/tksheet/issues/314).
+    - Addressed by automatically treating non-hashable values as NOT nonelike.
+
+### Version 7.5.18
+#### Added:
+- Python 3.14 support in .toml classifiers.
+
+### Version 7.5.17
+#### Fixed:
+- Potential bug in treeview function `index()` and treeview functions that rely on it. Resort to slower but safer logic.
+    - `Sheet.index()`.
+    - All row moving functions while using the treeview mode.
+
 ### Version 7.5.16
 #### Fixed:
 - Due to importing `Unpack` from `typing` which is not available in `Python 3.8` the library would not load. This issue was introduced in `tksheet 7.5.15`.
