@@ -5803,6 +5803,8 @@ class MainTable(tk.Canvas):
             high_bg = kwargs[0]
             if high_bg and not high_bg.startswith("#"):
                 high_bg = color_map[high_bg]
+            # a highlight's own fill shows unblended on a selected cell, the selection border marks it
+            keep_fill = bool(high_bg) and not alt and not self.PAR.ops.blend_selected_highlights
 
             # cell is a single currently selected cell box
             #         not highlighted
@@ -5811,7 +5813,7 @@ class MainTable(tk.Canvas):
                 txtfg = self.PAR.ops.table_fg
 
             # cell is highlighted and cell selected
-            elif "cells" in selections and (r, c) in selections["cells"]:
+            elif not keep_fill and "cells" in selections and (r, c) in selections["cells"]:
                 txtfg = (
                     self.PAR.ops.table_selected_cells_fg
                     if kwargs[1] is None or self.PAR.ops.display_selected_fg_over_highlights
@@ -5838,7 +5840,7 @@ class MainTable(tk.Canvas):
                 )
 
             # cell is highlighted and row selected
-            elif "rows" in selections and r in selections["rows"]:
+            elif not keep_fill and "rows" in selections and r in selections["rows"]:
                 txtfg = (
                     self.PAR.ops.table_selected_rows_fg
                     if kwargs[1] is None or self.PAR.ops.display_selected_fg_over_highlights
@@ -5865,7 +5867,7 @@ class MainTable(tk.Canvas):
                 )
 
             # cell is highlighted and column selected
-            elif "columns" in selections and c in selections["columns"]:
+            elif not keep_fill and "columns" in selections and c in selections["columns"]:
                 txtfg = (
                     self.PAR.ops.table_selected_columns_fg
                     if kwargs[1] is None or self.PAR.ops.display_selected_fg_over_highlights
@@ -5894,6 +5896,9 @@ class MainTable(tk.Canvas):
             # cell is just highlighted (no selection)
             else:
                 txtfg = self.PAR.ops.table_fg if kwargs[1] is None else kwargs[1]
+                # a text-only highlight keeps the row's alternate color
+                if not high_bg and alternate_color and r % 2:
+                    high_bg = alternate_color.bg
                 if high_bg:  # Only draw if fill exists
                     if not isinstance(kwargs, ProgressBar):
                         self.redraw_highlight(

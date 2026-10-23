@@ -349,6 +349,7 @@ def new_sheet_options() -> DotDict:
             "show_vertical_grid": True,
             "show_horizontal_grid": True,
             "display_selected_fg_over_highlights": False,
+            "blend_selected_highlights": True,
             "show_selected_cells_border": True,
             "edit_cell_tab": "right",
             "edit_cell_return": "down",

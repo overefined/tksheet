@@ -188,6 +188,7 @@ class Sheet(tk.Frame):
         show_vertical_grid: bool = True,
         show_horizontal_grid: bool = True,
         display_selected_fg_over_highlights: bool = False,
+        blend_selected_highlights: bool = True,
         show_selected_cells_border: bool = True,
         edit_cell_tab: Literal["right", "down", ""] = "right",
         edit_cell_return: Literal["right", "down", ""] = "down",
