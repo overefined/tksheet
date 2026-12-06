@@ -2369,7 +2369,7 @@ class MainTable(tk.Canvas):
                         y = self.row_positions[r]
                     else:
                         y = self.row_positions[r + 1] + 1 - winfo_height
-                    y = y / (self.row_positions[-1] + self.PAR.ops.empty_vertical)
+                    y = y / self.scroll_height()
                     args = [
                         "moveto",
                         y - 1 if y > 1 else y,
@@ -2381,7 +2381,7 @@ class MainTable(tk.Canvas):
                     y = max(
                         0, int(self.row_positions[r] + ((self.row_positions[r + 1] - self.row_positions[r]) * r_pc)) - 2
                     )
-                    y = y / (self.row_positions[-1] + self.PAR.ops.empty_vertical)
+                    y = y / self.scroll_height()
                     args = [
                         "moveto",
                         y - 1 if y > 1 else y,
@@ -2404,7 +2404,7 @@ class MainTable(tk.Canvas):
                         x = self.col_positions[c]
                     else:
                         x = self.col_positions[c + 1] + 1 - winfo_width
-                    x = x / (self.col_positions[-1] + self.PAR.ops.empty_horizontal)
+                    x = x / self.scroll_width()
                     args = [
                         "moveto",
                         x - 1 if x > 1 else x,
@@ -2416,7 +2416,7 @@ class MainTable(tk.Canvas):
                     x = max(
                         0, int(self.col_positions[c] + ((self.col_positions[c + 1] - self.col_positions[c]) * c_pc)) - 2
                     )
-                    x = x / (self.col_positions[-1] + self.PAR.ops.empty_horizontal)
+                    x = x / self.scroll_width()
                     args = [
                         "moveto",
                         x - 1 if x > 1 else x,
@@ -2456,6 +2456,14 @@ class MainTable(tk.Canvas):
         cx1, cy1, cx2, cy2 = self.get_canvas_visible_area()
         x1, y1, x2, y2 = self.get_cell_coords(r, c)
         return cy1 <= y1 and cy2 >= y2 and cx1 <= x1 and cx2 >= x2
+
+    def scroll_width(self) -> int:
+        """The width of the scrollregion the table sets, which see() takes fractions of."""
+        return self.col_positions[-1] + 1 + self.PAR.ops.empty_horizontal + 2
+
+    def scroll_height(self) -> int:
+        """The height of the scrollregion the table sets, which see() takes fractions of."""
+        return self.row_positions[-1] + 1 + self.PAR.ops.empty_vertical + 2
 
     def cell_visibility_info(
         self,
@@ -6755,12 +6763,7 @@ class MainTable(tk.Canvas):
 
         last_col_line_pos = self.col_positions[-1] + 1
         last_row_line_pos = self.row_positions[-1] + 1
-        scrollregion = (
-            0,
-            0,
-            last_col_line_pos + self.PAR.ops.empty_horizontal + 2,
-            last_row_line_pos + self.PAR.ops.empty_vertical + 2,
-        )
+        scrollregion = (0, 0, self.scroll_width(), self.scroll_height())
         if set_scrollregion and (setting_views or scrollregion != self.scrollregion):
             try:
                 self.configure(scrollregion=scrollregion)
