@@ -441,6 +441,8 @@ class MainTable(tk.Canvas):
             ("<Control-minus>", self.zoom_out),
             ("<Meta-Command-minus>", self.zoom_out),
         )
+        if tk.TkVersion >= 8.7:
+            all_canvas_bindings += (("<TouchpadScroll>", self.touchpad_scroll),)
         mt_ri_canvas_linux_bindings = {
             ("<Button-4>", self.mousewheel),
             ("<Button-5>", self.mousewheel),
@@ -3941,6 +3943,19 @@ class MainTable(tk.Canvas):
             self.CH.xview_scroll(-1, "units")
             self.x_move_synced_scrolls("moveto", self.xview()[0])
         self.main_table_redraw_grid_and_text(redraw_header=True, redraw_row_index=False)
+
+    def touchpad_scroll(self, event: Any) -> None:
+        """Scroll by a touchpad gesture's pixels: Tk 8.7+ sends a touchpad's scrolling as
+        <TouchpadScroll>, not <MouseWheel>."""
+        dx = event.delta >> 16
+        low = event.delta & 0xFFFF
+        dy = low if low < 0x8000 else low - 0x10000
+        if dx:
+            left, right = self.xview()
+            self.set_xviews("moveto", left - dx * (right - left) / self.winfo_width())
+        if dy:
+            top, bottom = self.yview()
+            self.set_yviews("moveto", top - dy * (bottom - top) / self.winfo_height())
 
     def ctrl_mousewheel(self, event: Any) -> None:
         if event.delta < 0 or event.num == 5:
