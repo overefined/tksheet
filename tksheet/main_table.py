@@ -24,6 +24,7 @@ from .constants import (
     bind_del_rows,
     ctrl_key,
     font_value_error,
+    table_text_margin,
     text_editor_close_bindings,
     text_editor_newline_bindings,
     text_editor_to_unbind,
@@ -4274,7 +4275,7 @@ class MainTable(tk.Canvas):
         if txt:
             self.txt_measure_canvas.itemconfig(self.txt_measure_canvas_text, text=txt, font=self.PAR.ops.table_font)
             b = self.txt_measure_canvas.bbox(self.txt_measure_canvas_text)
-            w = b[2] - b[0] + 7
+            w = b[2] - b[0] + 2 * table_text_margin + 3
             h = b[3] - b[1] + 5
         else:
             w = self.PAR.ops.min_column_width
@@ -4362,9 +4363,9 @@ class MainTable(tk.Canvas):
         datacn = self.datacn(dispcn)
         col_width = self.col_positions[dispcn + 1] - self.col_positions[dispcn]
         if kwargs := self.get_cell_kwargs(datarn, datacn, "dropdown"):
-            max_width = col_width - self.table_txt_height - 5
+            max_width = col_width - self.table_txt_height - 3 - table_text_margin
         else:
-            max_width = col_width - 2
+            max_width = col_width - 2 * table_text_margin
             if (kwargs := self.get_cell_kwargs(datarn, datacn, "dropdown")) and max_width > self.table_txt_height + 1:
                 box_w = self.table_txt_height + 1
                 max_width -= box_w + 4
@@ -6389,9 +6390,9 @@ class MainTable(tk.Canvas):
 
                 kws = cells["dropdown"][loc] if loc in cells["dropdown"] else None
                 if kws:
-                    max_width = crightgridln - cleftgridln - self.table_txt_height - 5
+                    max_width = crightgridln - cleftgridln - self.table_txt_height - 3 - table_text_margin
                     if align[-1] == "w":
-                        draw_x = cleftgridln + 2
+                        draw_x = cleftgridln + table_text_margin
                     elif align[-1] == "e":
                         draw_x = crightgridln - 5 - self.table_txt_height
                     elif align[-1] == "n":
@@ -6444,13 +6445,13 @@ class MainTable(tk.Canvas):
                     kws = cells["checkbox"][loc]
 
                     if align[-1] == "w":
-                        draw_x = cleftgridln + 2
+                        draw_x = cleftgridln + table_text_margin
                     elif align[-1] == "e":
-                        draw_x = crightgridln - 2
+                        draw_x = crightgridln - table_text_margin
                     elif align[-1] == "n":
                         draw_x = cleftgridln + (crightgridln - cleftgridln) / 2
 
-                    max_width = crightgridln - cleftgridln - 2
+                    max_width = crightgridln - cleftgridln - 2 * table_text_margin
 
                     if max_width > self.table_txt_height + 1:
                         box_w = self.table_txt_height + 1
@@ -6466,9 +6467,9 @@ class MainTable(tk.Canvas):
 
                         # redraw checkbox
 
-                        x1 = cleftgridln + 2
+                        x1 = cleftgridln + table_text_margin
                         y1 = rtopgridln + 2
-                        x2 = cleftgridln + self.table_txt_height + 3
+                        x2 = x1 + self.table_txt_height + 1
                         y2 = rtopgridln + self.table_txt_height + 3
                         points = rounded_box_coords(x1, y1, x2, y2)
                         _fill = fill if kws["state"] == "normal" else self.PAR.ops.table_grid_fg
@@ -6496,11 +6497,11 @@ class MainTable(tk.Canvas):
                             self.disp_checkbox[cid] = True
 
                 else:
-                    max_width = crightgridln - cleftgridln - 2
+                    max_width = crightgridln - cleftgridln - 2 * table_text_margin
                     if align[-1] == "w":
-                        draw_x = cleftgridln + 2
+                        draw_x = cleftgridln + table_text_margin
                     elif align[-1] == "e":
-                        draw_x = crightgridln - 2
+                        draw_x = crightgridln - table_text_margin
                     elif align[-1] == "n":
                         draw_x = cleftgridln + (crightgridln - cleftgridln) / 2
 
@@ -6970,7 +6971,7 @@ class MainTable(tk.Canvas):
             fill=outline if self.PAR.ops.show_selected_cells_border else "",
             state="normal",
             tags=("selected", "lift"),
-            width=2,
+            width=4,
         )
         self.selected = Selected(
             row=r,
@@ -7532,8 +7533,9 @@ class MainTable(tk.Canvas):
         if not self.text_editor.open or self.dropdown.open or not self.PAR.ops.cell_auto_resize_enabled:
             return
         r, c = self.text_editor.coords
-        # + 7 as in get_cell_dimensions, so the column ends up as wide as a fit after the edit
-        w = max((self.get_txt_w(line) for line in self.text_editor.get().split("\n") if line), default=0) + 7
+        # Margins as in get_cell_dimensions, so the column ends up as wide as a fit after the edit
+        w = max((self.get_txt_w(line) for line in self.text_editor.get().split("\n") if line), default=0)
+        w += 2 * table_text_margin + 3
         old_width = self.col_positions[c + 1] - self.col_positions[c]
         if w <= old_width:
             return

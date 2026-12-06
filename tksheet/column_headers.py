@@ -13,6 +13,7 @@ from .colors import color_map
 from .constants import (
     USER_OS,
     _test_str,
+    table_text_margin,
     text_editor_close_bindings,
     text_editor_newline_bindings,
     text_editor_to_unbind,
@@ -1200,8 +1201,8 @@ class ColumnHeaders(tk.Canvas):
                             self.MT.get_cell_kwargs(datarn, datacn, key="dropdown")
                             or self.MT.get_cell_kwargs(datarn, datacn, key="checkbox")
                         )
-                        and (tw := b[2] - b[0] + qtxth + 7) > w
-                        or (tw := b[2] - b[0] + 7) > w
+                        and (tw := b[2] - b[0] + qtxth + 2 * table_text_margin + 3) > w
+                        or (tw := b[2] - b[0] + 2 * table_text_margin + 3) > w
                     ):
                         w = tw
         if hw > w:

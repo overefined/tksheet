@@ -11,6 +11,8 @@ nonelike: set[Hashable] = {None, "none", ""}
 truthy: set[Hashable] = {True, "true", "t", "yes", "y", "on", "1"}
 falsy: set[Hashable] = {False, "false", "f", "no", "n", "off", "0"}
 _test_str: str = "0"
+# Space between a table cell's gridlines and its text, clear of the 4 px selected-cell outline
+table_text_margin: int = 5
 
 val_modifying_options: set[str] = {"checkbox", "format", "dropdown"}
 
