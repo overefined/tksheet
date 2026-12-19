@@ -3720,9 +3720,10 @@ class MainTable(tk.Canvas):
                         and canvasx > self.col_positions[c + 1] - self.table_txt_height - 4
                         and canvasx < self.col_positions[c + 1] - 1
                     ) or (
-                        self.get_cell_kwargs(datarn, datacn, key="checkbox")
-                        and canvasx < self.col_positions[c] + self.table_txt_height + 4
-                        and self.canvasy(event.y) < self.row_positions[r] + self.table_txt_height + 4
+                        (kws := self.get_cell_kwargs(datarn, datacn, key="checkbox"))
+                        and (box := self.checkbox_box(r, c, kws))
+                        and box[0] <= canvasx <= box[2]
+                        and box[1] <= self.canvasy(event.y) <= box[3]
                     ):
                         self.open_cell(event)
             else:
@@ -6453,7 +6454,7 @@ class MainTable(tk.Canvas):
 
                     max_width = crightgridln - cleftgridln - 2 * table_text_margin
 
-                    if max_width > self.table_txt_height + 1:
+                    if box := self.checkbox_box(r, c, kws):
                         box_w = self.table_txt_height + 1
                         if align[-1] == "w":
                             draw_x += box_w + 3
@@ -6467,10 +6468,7 @@ class MainTable(tk.Canvas):
 
                         # redraw checkbox
 
-                        x1 = cleftgridln + table_text_margin
-                        y1 = rtopgridln + 2
-                        x2 = x1 + self.table_txt_height + 1
-                        y2 = rtopgridln + self.table_txt_height + 3
+                        x1, y1, x2, y2 = box
                         points = rounded_box_coords(x1, y1, x2, y2)
                         _fill = fill if kws["state"] == "normal" else self.PAR.ops.table_grid_fg
                         if self.hidd_checkbox:
@@ -8000,6 +7998,26 @@ class MainTable(tk.Canvas):
             self.dropdown.window.unbind("<FocusOut>")
             self.itemconfig(self.dropdown.canvas_id, state="hidden")
             self.dropdown.open = False
+
+    def checkbox_box(self, r: int, c: int, kws: dict) -> tuple[int, int, int, int] | None:
+        """The canvas box (x1, y1, x2, y2) of the checkbox in displayed cell (r, c), or None if the cell is too narrow.
+
+        A checkbox with text sits at the cell's left text margin with its text after it. One without is centred
+        between the grid lines, a pixel smaller where that lets it sit as far from the top line as the bottom one.
+        """
+        left, right = self.col_positions[c], self.col_positions[c + 1]
+        top, bottom = self.row_positions[r], self.row_positions[r + 1]
+        size = self.table_txt_height + 1
+        if kws["text"]:
+            if right - left - 2 * table_text_margin <= size:
+                return None
+            x1, y1 = left + table_text_margin, top + 2
+        else:
+            size -= (bottom - top - size) % 2
+            if right - left - 4 < size:     # a pixel clear inside each grid line
+                return None
+            x1, y1 = (left + right - size) // 2, (top + bottom - size) // 2
+        return x1, y1, x1 + size, y1 + size
 
     def click_checkbox(
         self,
