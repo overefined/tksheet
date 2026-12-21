@@ -758,12 +758,31 @@ class ColumnHeaders(tk.Canvas):
             and canvasx > self.MT.col_positions[c + 1] - self.MT.header_txt_height - 4
         )
 
+    def checkbox_box(self, c: int, kwargs: dict) -> tuple[int, int, int, int] | None:
+        """The canvas box (x1, y1, x2, y2) of the checkbox in displayed header c, or None if the column is too narrow.
+
+        A checkbox with text sits at the header's top left with its text after it. One without is centred, by
+        MainTable.checkbox_box's rule.
+        """
+        left, right = self.MT.col_positions[c], self.MT.col_positions[c + 1]
+        size = self.MT.header_txt_height + 1
+        if kwargs["text"]:
+            if right - left - 2 <= size:
+                return None
+            x1, y1 = left + 2, 2
+        else:
+            size -= (self.current_height - size) % 2
+            if right - left - 4 < size:
+                return None
+            x1, y1 = (left + right - size) // 2, (self.current_height - size) // 2
+        return x1, y1, x1 + size, y1 + size
+
     def event_over_checkbox(self, c: int, datacn: int, event: Any, canvasx: float) -> bool:
-        return (
-            event.y < self.MT.header_txt_height + 5
-            and self.get_cell_kwargs(datacn, key="checkbox")
-            and canvasx < self.MT.col_positions[c] + self.MT.header_txt_height + 4
-        )
+        kwargs = self.get_cell_kwargs(datacn, key="checkbox")
+        if not kwargs or not (box := self.checkbox_box(c, kwargs)):
+            return False
+        x1, y1, x2, y2 = box
+        return x1 <= canvasx <= x2 and y1 <= event.y <= y2
 
     def drag_width_resize(self) -> None:
         new_col_pos = int(self.coords("rwl")[0])
@@ -1666,7 +1685,9 @@ class ColumnHeaders(tk.Canvas):
                     draw_x = crightgridln - 2
                 elif align[-1] == "n":
                     draw_x = cleftgridln + (crightgridln - cleftgridln) / 2
-                if (kwargs := self.get_cell_kwargs(datacn, key="checkbox")) and max_width > txt_h + 1:
+                if (kwargs := self.get_cell_kwargs(datacn, key="checkbox")) and (
+                    box := self.checkbox_box(c, kwargs)
+                ):
                     box_w = txt_h + 1
                     if align[-1] == "w":
                         draw_x += box_w + 3
@@ -1682,10 +1703,7 @@ class ColumnHeaders(tk.Canvas):
                     except Exception:
                         draw_check = False
                     self.redraw_checkbox(
-                        cleftgridln + 2,
-                        2,
-                        cleftgridln + txt_h + 3,
-                        txt_h + 3,
+                        *box,
                         fill=fill if kwargs["state"] == "normal" else self.ops.header_grid_fg,
                         outline="",
                         draw_check=draw_check,
